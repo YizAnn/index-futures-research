@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 380" role="img" aria-labelledby="title summary">
+<title id="title">Why the primary account lost money in 2024</title>
+<desc id="summary">Intraday −29.74, overnight +32.98, gross +3.24, trading costs −13.98, net −10.74. Amounts in 10,000 CNY.</desc>
+<rect width="780" height="380" rx="12" fill="#f7f4ee"/>
+<g font-family="Helvetica, Arial, sans-serif" fill="#25383a">
+<text x="35" y="40" font-size="23" font-weight="bold">A small gross gain became a net loss in 2024</text>
+<text x="35" y="66" font-size="14">Primary simulated account · 10,000 CNY</text>
+<line x1="81" y1="113.0" x2="744" y2="113.0" stroke="#dedbd2"/>
+<text x="69" y="117.0" font-size="12" text-anchor="end">5</text>
+<line x1="81" y1="137.0" x2="744" y2="137.0" stroke="#687b7c"/>
+<text x="69" y="141.0" font-size="12" text-anchor="end">0</text>
+<line x1="81" y1="185.0" x2="744" y2="185.0" stroke="#dedbd2"/>
+<text x="69" y="189.0" font-size="12" text-anchor="end">-10</text>
+<line x1="81" y1="233.0" x2="744" y2="233.0" stroke="#dedbd2"/>
+<text x="69" y="237.0" font-size="12" text-anchor="end">-20</text>
+<line x1="81" y1="281.0" x2="744" y2="281.0" stroke="#dedbd2"/>
+<text x="69" y="285.0" font-size="12" text-anchor="end">-30</text>
+<rect x="93" y="137.0" width="68" height="142.8" rx="3" fill="#b15345"/>
+<text x="127" y="296.8" font-size="13" font-weight="bold" text-anchor="middle">-29.74</text>
+<text x="127" y="329" font-size="13" text-anchor="middle">Intraday</text>
+<line x1="161" y1="279.8" x2="229" y2="279.8" stroke="#687b7c" stroke-dasharray="4 4"/>
+<rect x="229" y="121.4" width="68" height="158.3" rx="3" fill="#287b68"/>
+<text x="263" y="114.4" font-size="13" font-weight="bold" text-anchor="middle">+32.98</text>
+<text x="263" y="329" font-size="13" text-anchor="middle">Overnight</text>
+<line x1="297" y1="121.4" x2="365" y2="121.4" stroke="#687b7c" stroke-dasharray="4 4"/>
+<rect x="365" y="121.4" width="68" height="15.6" rx="3" fill="#287b68"/>
+<text x="399" y="114.4" font-size="13" font-weight="bold" text-anchor="middle">+3.24</text>
+<text x="399" y="329" font-size="13" text-anchor="middle">Gross</text>
+<line x1="433" y1="121.4" x2="501" y2="121.4" stroke="#687b7c" stroke-dasharray="4 4"/>
+<rect x="501" y="121.4" width="68" height="67.1" rx="3" fill="#b15345"/>
+<text x="535" y="205.6" font-size="13" font-weight="bold" text-anchor="middle">-13.98</text>
+<text x="535" y="329" font-size="13" text-anchor="middle">Trading costs</text>
+<line x1="569" y1="188.6" x2="637" y2="188.6" stroke="#687b7c" stroke-dasharray="4 4"/>
+<rect x="637" y="137.0" width="68" height="51.6" rx="3" fill="#b15345"/>
+<text x="671" y="205.6" font-size="13" font-weight="bold" text-anchor="middle">-10.74</text>
+<text x="671" y="329" font-size="13" text-anchor="middle">Net</text>
+<text x="35" y="358" font-size="12">Attribution of the observed replay path, not a counterfactual without a trading leg.</text>
+</g></svg>
