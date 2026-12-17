@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.nbc
+*.nbi
+*.npz
+*.parquet
+*.zip
+backtest/
+local_data/

@@ -1,29 +1,76 @@
-# 股指期货分钟级回测
+# 股指期货分钟级策略与回测研究
 
-2024 年，这个模拟账户毛盈利 **3.24 万元**，扣完成本反而亏了 **10.74 万元**。这个项目关心的是中间那段差距：一个看起来有效的价格信号，能不能在保证金、成交量和费用的约束下，变成账户净收益？
+**Index futures · statistical learning · execution-aware backtesting**
 
-![2024 年主账户损益桥：日内毛亏 29.74 万元，隔夜毛赚 32.98 万元，扣除 13.98 万元交易成本后净亏 10.74 万元](figures/pnl-2024.svg)
+针对 IF、IH、IC、IM 四类股指期货，研究短期方向预测与跨品种残差动量，并在同一连续账户中评估交易成本、保证金、成交容量及跨日持仓的影响。样本覆盖 2020-01-02 至 2026-08-28，原研究使用 305 个物理合约、约 560 万条分钟记录。
 
-## 回测怎么搭
+本仓库提供研究结果、核心实现及不依赖原始行情的测试。原始市场数据和完整历史复现工程不在公开范围内。
 
-在 IF、IH、IC、IM 四类股指期货上，用滚动岭回归做方向预测，用跨品种回归残差检验相对强弱延续。两个机制共享一个初始资金 600 万元的连续账户，不把两条独立净值相加。执行按分钟处理整数手数、逐腿成交、共享容量、保证金、跨日持仓、到期与交易成本。
+## 研究结果
 
-| 区间 | 主档净收益（万元） | 主档夏普 | 第二容量档净收益（万元） | 第二容量档夏普 |
+初始资金 600 万元；两档分钟成交参与率为 1% 和 0.5%，其余主账户参数一致。净收益包含交易成本，最大回撤基于实际模拟分钟权益路径。
+
+| 区间 | 1% 净收益（万元） | 夏普 | 0.5% 净收益（万元） | 夏普 |
 |---|---:|---:|---:|---:|
-| 2021–2023 开发期 | 216.34 | 1.800 | 230.79 | 1.910 |
-| 2024 历史验证 | −10.74 | −0.098 | −23.77 | −0.263 |
-| 2021 至 2026-08-28 全期 | 325.95 | 1.131 | 297.40 | 1.055 |
+| 2021–2023 开发 | 216.34 | 1.800 | 230.79 | 1.910 |
+| 2024 历史验证 | -10.74 | -0.098 | -23.77 | -0.263 |
+| 2025–2026-08-28 历史后段 | 120.35 | 1.155 | 90.38 | 0.913 |
+| 2021–2026-08-28 全期 | 325.95 | 1.131 | 297.40 | 1.055 |
 
-全期主账户累计收益率 54.33%，分钟最大回撤 11.79%。**全期没有达到夏普 1.6 和逐年盈利的研究目标。** 2026 年只到 8 月底；全期包含开发期，不能当成一段全新的测试。
+主账户全期累计收益率 **54.33%**，年化收益率 **8.30%**，分钟最大回撤 **11.79%**，完成交易 **2,678 笔**。全期未达到夏普 1.6 和逐年盈利的研究目标。
 
-## 我们怎么读这些结果
+![两档账户的年度净收益](figures/annual-pnl.svg)
 
-- **有正毛收益，也可能净亏。** 2024 年隔夜贡献抵消了日内亏损，但剩下的毛收益不足以覆盖成本。这是原账户路径的归因，不代表取消隔夜交易会产生表中日内损益。
-- **联合账户有正的净收益点差，但证据还不稳。** 相比两种单机制，整段历史的同日配对 20 日区块 Bootstrap 区间都跨零。方向预测在共同资格样本上的 RMSE 也没有优于零预测。
-- **容量不是简单的收益乘数。** 两档容量的相对结果在开发期和全期不同。分钟数据又看不到真实盘口排队与市场冲击，不能把回测当作实盘成交记录。
+![开发期资金配置参数面](figures/sharpe-sensitivity.svg)
 
-[回测设计与口径](method.md) · [聚合收益表](data/period-results.csv) · [2024 归因表](data/pnl-2024.csv)
+2024 年主账户毛收益约 3.24 万元，交易成本约 13.98 万元，最终净亏 10.74 万元。收益归因和容量对照说明：预测误差、参考价格收益与实际账户绩效需要分别评价。
 
-`python3 scripts/draw_pnl.py` 可从聚合表重画图；`python3 examples/cost_demo.py` 用纯 Python 和人工示例说明费用如何改变净损益。公开仓不含课程原始行情、逐笔账本或完整策略实现，不是全量复现包，也不是投资建议。
+![2024 年损益归因](figures/pnl-2024.svg)
 
-**English summary.** A minute-bar research backtest under shared capital and liquidity. The primary account had a Sharpe ratio of 1.800 in development and 1.131 over the full replay. The 2024 loss illustrates why positive gross P&L does not imply profitability after execution costs.
+## 方法及实现
+
+- **方向预测：** 240 个交易分钟收益，12 个月滚动训练、季度更新、标签成熟检查、训练期缩尾与标准化、跨品种交互岭回归。
+- **配对交易：** IF/IH、IC/IF、IM/IC；120 日残差回归、5 日残差累计、阈值 1、计划持有 3 个交易日，整数手名义配平。
+- **联合账户：** 18% 模拟保证金率、65% 保证金总预算，方向与配对独立资金槽；同一分钟共享物理合约成交容量，支持逐腿、FIFO、到期交割与跨日持仓。
+- **研究检验：** 两档 5×5 参数面、基准账户、特征消融、费用与执行压力、20 日循环区块 Bootstrap。
+
+[完整方法说明](method.md) · [实现与数据说明](docs/implementation.md) · [结果文件说明](results/README.md)
+
+## 代码结构
+
+```text
+src/
+  direction_core/          # 岭回归与训练样本处理
+  rolling_models/         # 标签成熟与训练成员核验
+  account_rules/          # 保证金、风险、FIFO 与独立参考计算
+  continuous_execution/   # 原分钟撮合核与历史费用
+  joint_planning/         # 头寸、成交日志和价格索引
+  physical_execution/     # 物理合约行情资格、整数配对
+  settlement_core/        # 交割及订单状态结构
+  account_evaluation/     # 独立会计核验
+  evaluation_core/        # 完成交易与分期统计
+tests/                    # 人工行情与确定性检查
+results/                  # 历史实验的聚合结果
+figures/                  # 年度收益、敏感性及损益归因
+```
+
+核心函数从实际课程验收实现中提取，两个小型配置模块仅保留所需常量。公开版本不包含完整行情解码、特征流水线、账户运行编排或真实交割价表。
+
+## 运行公开测试
+
+```bash
+python -m venv .venv
+# activate the environment first
+python -m pip install -r requirements.txt
+NUMBA_DISABLE_JIT=1 python -m pytest -q tests
+```
+
+Windows PowerShell：先执行 `$env:NUMBA_DISABLE_JIT = "1"`，再运行 `python -m pytest -q tests`。
+
+测试使用人工构造行情和订单，涵盖训练时序、岭回归、保证金、FIFO、费用、整数配对、账户对账，以及原撮合核的完整开平仓路径。它们不代表新的历史策略绩效。首次 JIT 编译大型撮合核需要额外时间；快速测试以解释模式执行。
+
+## 样本边界
+
+2020 年预热，2021–2023 年开发，2024 年历史验证，2025 至 2026-08-28 为固定规格的历史后段评价。此前其他研发曾涉及后段数据，因此**后段不属于研究者未接触过的独立盲测**；本仓库没有前瞻实盘业绩。历史方向模型保留了品种序数替代本品种 15 分钟收益的原实现，修正规格作为独立消融比较，不修改已报告成绩。
+
+**English summary.** A minute-level index-futures research project combining rolling ridge forecasts and cross-index residual momentum in a shared-capital account. The public release includes original execution and accounting components, synthetic tests, and aggregate historical results. Market data and the full research pipeline are excluded. The post-development period is historical, not prospective validation.
